@@ -1,0 +1,425 @@
+<div id="root"></div>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@600;700;800&display=swap');
+
+  :root{
+    --cream:#FBF6EC; --card:#FFFFFF; --ink:#2E2418; --ink-soft:#7A6852;
+    --line:#E8DCC4;
+    --sun:#F2B33D; --sun-deep:#E08A1E;
+    --moon:#5B6B8A; --moon-deep:#3C4A6B;
+    --aldemir:#2F77C2; --aldemir-d:#1E5896;
+    --josivan:#4E9A4A; --josivan-d:#357A33;
+    --both:#B5763C; --both-d:#7A4E22;
+    --done:#3FA34D; --done-d:#2C7E38;
+    --radius:24px;
+  }
+  *{box-sizing:border-box;}
+  #root{font-family:'Nunito',sans-serif;color:var(--ink);background:var(--cream);
+    min-height:100vh; -webkit-tap-highlight-color:transparent; user-select:none;}
+  h1,h2,h3,.big,.daynum{font-family:'Baloo 2',sans-serif;}
+  .screen{min-height:100vh; display:flex; flex-direction:column; padding:16px 14px 40px;}
+  .wrap{max-width:560px; margin:0 auto; width:100%; flex:1;}
+
+  /* ---------- PESSOA PICKER ---------- */
+  .pick-wrap{display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:90vh; gap:8px;}
+  .pick-title{text-align:center; margin-bottom:8px;}
+  .pick-title .farm{font-size:64px;}
+  .pick-title h1{font-size:30px; font-weight:800; margin:4px 0 0;}
+  .pick-title p{font-size:17px; color:var(--ink-soft); font-weight:700;}
+  .person-row{display:flex; gap:16px; width:100%; margin-top:10px;}
+  .person-card{flex:1; border:none; border-radius:var(--radius); padding:24px 12px 20px; cursor:pointer;
+    color:#fff; display:flex; flex-direction:column; align-items:center; gap:10px; box-shadow:0 6px 0 rgba(0,0,0,.12);}
+  .person-card:active{transform:translateY(3px); box-shadow:0 3px 0 rgba(0,0,0,.12);}
+  .person-card.al{background:linear-gradient(160deg,var(--aldemir),var(--aldemir-d));}
+  .person-card.jo{background:linear-gradient(160deg,var(--josivan),var(--josivan-d));}
+  .avatar{width:110px; height:110px; border-radius:50%; background:rgba(255,255,255,.18);
+    display:flex; align-items:center; justify-content:center;}
+  .person-card .nm{font-size:24px; font-weight:800; font-family:'Baloo 2';}
+
+  /* ---------- TOPBAR ---------- */
+  .topbar{display:flex; align-items:center; gap:10px; margin-bottom:14px;}
+  .who-chip{display:flex; align-items:center; gap:10px; border-radius:18px; padding:8px 14px 8px 8px; color:#fff; font-weight:800; font-size:18px; cursor:pointer; box-shadow:0 4px 0 rgba(0,0,0,.1);}
+  .who-chip.al{background:linear-gradient(160deg,var(--aldemir),var(--aldemir-d));}
+  .who-chip.jo{background:linear-gradient(160deg,var(--josivan),var(--josivan-d));}
+  .who-chip:active{transform:translateY(2px); box-shadow:0 2px 0 rgba(0,0,0,.1);}
+  .who-chip .mini-av{width:38px; height:38px; border-radius:50%; background:rgba(255,255,255,.2); display:flex; align-items:center; justify-content:center;}
+  .switch-btn{margin-left:auto; background:var(--card); border:2px solid var(--line); border-radius:16px; padding:9px 14px; font-weight:800; font-size:14px; color:var(--ink-soft); cursor:pointer; display:flex; align-items:center; gap:6px;}
+  .switch-btn:active{transform:scale(.96);}
+
+  /* ---------- DAY NAV ---------- */
+  .day-nav{display:flex; align-items:center; gap:10px; margin-bottom:16px;}
+  .arrow{width:56px; height:56px; flex-shrink:0; border-radius:18px; border:none; background:var(--card);
+    border:2px solid var(--line); font-size:26px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--ink);}
+  .arrow:active{transform:scale(.93); background:var(--line);}
+  .arrow:disabled{opacity:.3; cursor:default;}
+  .day-box{flex:1; background:var(--card); border:2px solid var(--line); border-radius:18px; padding:8px 10px; text-align:center;}
+  .day-box .dow{font-size:22px; font-weight:800; font-family:'Baloo 2'; line-height:1.1;}
+  .day-box .date{font-size:15px; color:var(--ink-soft); font-weight:700;}
+  .day-box.today{border-color:var(--sun); background:#FFF8E8;}
+  .today-pill{display:inline-block; background:var(--sun); color:#fff; font-size:11px; font-weight:800; border-radius:8px; padding:1px 8px; margin-top:2px;}
+
+  .today-jump{display:block; margin:0 auto 16px; background:none; border:none; color:var(--aldemir); font-weight:800; font-size:14px; cursor:pointer; text-decoration:underline;}
+
+  /* ---------- PROGRESS ---------- */
+  .progress-wrap{background:var(--card); border:2px solid var(--line); border-radius:18px; padding:14px 16px; margin-bottom:18px;}
+  .progress-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;}
+  .progress-top .lbl{font-size:15px; font-weight:800;}
+  .progress-top .cnt{font-size:15px; font-weight:800; color:var(--ink-soft);}
+  .pbar{height:18px; border-radius:10px; background:#EFE6D2; overflow:hidden;}
+  .pfill{height:100%; border-radius:10px; background:linear-gradient(90deg,var(--done),var(--done-d)); transition:width .4s;}
+  .all-done{display:flex; align-items:center; gap:8px; color:var(--done-d); font-weight:800; font-size:15px; margin-top:10px;}
+
+  /* ---------- PERIOD ---------- */
+  .period{margin-bottom:18px;}
+  .period-head{display:flex; align-items:center; gap:12px; padding:10px 4px; margin-bottom:6px;}
+  .period-head .picon{width:52px; height:52px; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:30px; flex-shrink:0;}
+  .period-head.manha .picon{background:linear-gradient(160deg,var(--sun),var(--sun-deep));}
+  .period-head.tarde .picon{background:linear-gradient(160deg,var(--moon),var(--moon-deep));}
+  .period-head h2{font-size:22px; font-weight:800;}
+  .period-head .psub{font-size:13px; color:var(--ink-soft); font-weight:700;}
+
+  /* ---------- TASK CARD ---------- */
+  .task{display:flex; align-items:center; gap:14px; background:var(--card); border:3px solid var(--line);
+    border-radius:var(--radius); padding:14px; margin-bottom:12px; cursor:pointer; transition:border-color .15s, background .15s;}
+  .task:active{transform:scale(.99);}
+  .task.done{background:#EAF7EC; border-color:var(--done);}
+  .task .t-illu{width:74px; height:74px; border-radius:18px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:42px; position:relative;}
+  .task .t-mid{flex:1; min-width:0;}
+  .task .t-name{font-size:19px; font-weight:800; line-height:1.15;}
+  .task.done .t-name{color:var(--done-d);}
+  .task .t-who{display:inline-flex; align-items:center; gap:6px; margin-top:7px; padding:4px 10px 4px 4px; border-radius:12px; font-size:13px; font-weight:800; color:#fff;}
+  .t-who .twi{width:24px; height:24px; border-radius:50%; background:rgba(255,255,255,.25); display:flex; align-items:center; justify-content:center; font-size:14px;}
+  .t-who.al{background:var(--aldemir);} .t-who.jo{background:var(--josivan);} .t-who.both{background:var(--both);}
+  .task .t-check{width:58px; height:58px; flex-shrink:0; border-radius:50%; border:4px solid var(--line);
+    background:#fff; display:flex; align-items:center; justify-content:center; font-size:30px; color:transparent;}
+  .task.done .t-check{background:var(--done); border-color:var(--done); color:#fff; animation:pop .25s ease;}
+  @keyframes pop{from{transform:scale(.4);} to{transform:scale(1);}}
+
+  .empty-day{text-align:center; padding:40px 20px; color:var(--ink-soft);}
+  .empty-day .em{font-size:60px;}
+  .empty-day p{font-size:18px; font-weight:800; margin-top:8px;}
+
+  /* monthly notices */
+  .notice{display:flex; align-items:center; gap:12px; background:#FFF4E0; border:3px dashed var(--sun-deep);
+    border-radius:20px; padding:14px; margin-bottom:12px;}
+  .notice .ni{font-size:38px; flex-shrink:0;}
+  .notice .nt{font-size:16px; font-weight:800; color:#8a5a14;}
+
+  .legend{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:8px;}
+  .legend span{display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:800; color:var(--ink-soft);}
+  .legdot{width:16px; height:16px; border-radius:50%;}
+
+  .footer-note{text-align:center; font-size:12px; color:var(--ink-soft); font-weight:700; margin-top:18px; opacity:.8;}
+
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important;} }
+</style>
+
+<script>
+(function(){
+  // ===================== PESSOAS =====================
+  const PEOPLE = {
+    aldemir: { id:'aldemir', nome:'Ademir', cls:'al', cor:'#2F77C2' },
+    josivan: { id:'josivan', nome:'Josivan', cls:'jo', cor:'#4E9A4A' }
+  };
+
+  // avatar simples e reconhecível (chapéu de fazendeiro com cor da pessoa)
+  function avatarSVG(cor, size){
+    size=size||110;
+    return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 100 100">'+
+      '<circle cx="50" cy="56" r="26" fill="#F2C89B"/>'+              // rosto
+      '<ellipse cx="50" cy="40" rx="40" ry="9" fill="'+cor+'"/>'+      // aba do chapéu
+      '<path d="M30 40 Q50 8 70 40 Z" fill="'+cor+'"/>'+               // copa
+      '<rect x="30" y="36" width="40" height="5" rx="2.5" fill="#fff" opacity=".5"/>'+
+      '<circle cx="42" cy="56" r="3.2" fill="#3a2a1a"/>'+              // olhos
+      '<circle cx="58" cy="56" r="3.2" fill="#3a2a1a"/>'+
+      '<path d="M42 67 Q50 73 58 67" stroke="#3a2a1a" stroke-width="3" fill="none" stroke-linecap="round"/>'+ // sorriso
+      '</svg>';
+  }
+
+  // ===================== ROTÍNIO JUSTO =====================
+  // Cada tarefa "individual" recebe um offset. Quem faz = (semanaDoAno + offset) % 2.
+  // 0 => aldemir, 1 => josivan. Offsets diferentes espalham a carga.
+  function isoWeek(d){
+    const t=new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    const day=(t.getUTCDay()+6)%7; t.setUTCDate(t.getUTCDate()-day+3);
+    const first=new Date(Date.UTC(t.getUTCFullYear(),0,4));
+    return 1+Math.round(((t-first)/86400000 - 3 + ((first.getUTCDay()+6)%7))/7);
+  }
+  function quemRoda(date, offset){
+    const w=isoWeek(date);
+    return ((w+offset)%2===0) ? 'aldemir' : 'josivan';
+  }
+
+  // ===================== TAREFAS =====================
+  // tipo: 'al'/'jo' fixo, 'both' os dois, 'rod:OFFSET' reveza por semana
+  // illu: emoji grande; bg: cor de fundo do ícone
+  // Período: 'manha' | 'tarde'
+  // dias: array de dias úteis (1=seg ... 5=sex). Vazio/null = todos os dias úteis.
+
+  const TODOS = [1,2,3,4,5];
+
+  const TAREFAS = [
+    // ====================== MANHÃ (em ordem de execução) ======================
+    {id:'cachorro_prende', ord:1,  per:'manha', nome:'Prender os cachorros de manhã', illu:'🐕', bg:'#D9C7B3', who:'al', dias:TODOS},
+    {id:'soltar',          ord:2,  per:'manha', nome:'Soltar os animais no pasto', illu:'🐑', bg:'#CDE8B5', who:'rod:0', dias:TODOS},
+    {id:'racao_m_al',      ord:3,  per:'manha', nome:'Ração da manhã — Galpão 1', illu:'🌽', bg:'#FCE6A8', who:'al', dias:TODOS, gal:1},
+    {id:'racao_m_jo',      ord:3,  per:'manha', nome:'Ração da manhã — Galpão 2', illu:'🌽', bg:'#FCE6A8', who:'jo', dias:TODOS, gal:2},
+    {id:'bebedouro',       ord:4,  per:'manha', nome:'Lavar os bebedouros', illu:'🚰', bg:'#BFE3F2', who:'both', dias:TODOS},
+    {id:'aviario',         ord:5,  per:'manha', nome:'Limpar aviários e galpões', illu:'🧹', bg:'#E3D6F2', who:'both', dias:[1]},
+    {id:'estoque',         ord:6,  per:'manha', nome:'Conferir o estoque de ração', illu:'📦', bg:'#F2D9B5', who:'rod:1', dias:[2]},
+    {id:'fazer_racao',     ord:7,  per:'manha', nome:'Fazer a ração da semana', illu:'🌾', bg:'#F2D9B5', who:'both', dias:[3]},
+    {id:'colher1',         ord:8,  per:'manha', nome:'Colher os ovos — 8 horas', illu:'🥚', bg:'#FBDFC0', who:'rod:1', dias:TODOS, hora:'08h'},
+    {id:'mato_seg',        ord:9,  per:'manha', nome:'Plantar e limpar o mato', illu:'🌱', bg:'#CDE8B5', who:'rod:0', dias:[2,4]},
+    {id:'manut_casa',      ord:10, per:'manha', nome:'Arrumar a casa principal', illu:'🏠', bg:'#F2D9B5', who:'special', dias:TODOS},
+
+    // ====================== TARDE (em ordem de execução) ======================
+    {id:'colher2',         ord:20, per:'tarde', nome:'Colher os ovos — meio-dia', illu:'🥚', bg:'#FBDFC0', who:'rod:1', dias:TODOS, hora:'12h'},
+    {id:'colher3',         ord:21, per:'tarde', nome:'Colher os ovos — 16 horas', illu:'🥚', bg:'#FBDFC0', who:'rod:1', dias:TODOS, hora:'16h'},
+    {id:'embalar',         ord:22, per:'tarde', nome:'Limpar e embalar os ovos', illu:'📦', bg:'#FBDFC0', who:'both', dias:TODOS},
+    {id:'racao_t_al',      ord:23, per:'tarde', nome:'Ração da tarde — Galpão 1', illu:'🌽', bg:'#FCE6A8', who:'al', dias:TODOS, gal:1},
+    {id:'racao_t_jo',      ord:23, per:'tarde', nome:'Ração da tarde — Galpão 2', illu:'🌽', bg:'#FCE6A8', who:'jo', dias:TODOS, gal:2},
+    {id:'irrigar',         ord:24, per:'tarde', nome:'Regar as plantas', illu:'💧', bg:'#BFE3F2', who:'both', dias:TODOS},
+    {id:'mato_segt',       ord:25, per:'tarde', nome:'Plantar e limpar o mato', illu:'🌿', bg:'#CDE8B5', who:'rod:0', dias:[1,5]},
+    {id:'jardim',          ord:26, per:'tarde', nome:'Limpar o jardim e a frente da casa', illu:'🌷', bg:'#F2C8DA', who:'rod:1', dias:[5]},
+    {id:'cachorro_casa1',  ord:27, per:'tarde', nome:'Limpar a casa dos cachorros', illu:'🦴', bg:'#D9C7B3', who:'rod:1', dias:[2]},
+    {id:'cachorro_casa2',  ord:27, per:'tarde', nome:'Limpar a casa dos cachorros', illu:'🦴', bg:'#D9C7B3', who:'rod:0', dias:[5]},
+    {id:'limpeza_geral',   ord:28, per:'tarde', nome:'Limpeza geral do sítio', illu:'🧽', bg:'#E3D6F2', who:'both', dias:[3]},
+    {id:'racao_fds',       ord:29, per:'tarde', nome:'Fazer ração para o fim de semana', illu:'🌾', bg:'#F2D9B5', who:'both', dias:[5]},
+    {id:'prender',         ord:30, per:'tarde', nome:'Prender os animais', illu:'🚪', bg:'#CDE8B5', who:'rod:0', dias:TODOS},
+    {id:'cachorro_solta',  ord:31, per:'tarde', nome:'Soltar os cachorros à noite', illu:'🐕', bg:'#D9C7B3', who:'al', dias:TODOS},
+  ];
+
+  // Manutenção da casa 2x/mês: dia útil mais próximo do dia 5 e do dia 20 (reveza)
+  function manutencaoCasaNoDia(date){
+    const y=date.getFullYear(), m=date.getMonth();
+    function diaUtilPerto(alvo){
+      let d=new Date(y,m,alvo);
+      while(d.getDay()===0||d.getDay()===6){ d.setDate(d.getDate()+1); }
+      return d.getDate();
+    }
+    const d1=diaUtilPerto(5), d2=diaUtilPerto(20);
+    if(date.getDate()===d1) return {idx:0};
+    if(date.getDate()===d2) return {idx:1};
+    return null;
+  }
+
+  // Avisos mensais (informativos, sem dono fixo de marcação por enquanto)
+  function avisosDoDia(date){
+    const out=[];
+    const dia=date.getDate();
+    // contagem das aves: primeira segunda do mês
+    const primeiraSeg = (()=>{ let d=new Date(date.getFullYear(),date.getMonth(),1); while(d.getDay()!==1) d.setDate(d.getDate()+1); return d.getDate(); })();
+    if(date.getDay()===1 && dia===primeiraSeg){ out.push({illu:'🔢', txt:'Hoje: contar as aves'}); }
+    return out;
+  }
+
+  // ===================== DATAS =====================
+  const DOW = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+  const DOW_SHORT = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  const MIN_DATE = new Date(2026,6,1);   // 01/07/2026
+  const MAX_DATE = new Date(2026,11,31); // 31/12/2026
+
+  function pad(n){return n<10?'0'+n:''+n;}
+  function dstr(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+  function parseStr(s){const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d);}
+  function sameDay(a,b){return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();}
+  function clampDate(d){
+    if(d<MIN_DATE) return new Date(MIN_DATE);
+    if(d>MAX_DATE) return new Date(MAX_DATE);
+    return d;
+  }
+  function isWeekday(d){const w=d.getDay(); return w>=1&&w<=5;}
+  function nextWeekday(d,dir){
+    let nd=new Date(d);
+    do{ nd.setDate(nd.getDate()+dir); }while(!isWeekday(nd) && nd>=MIN_DATE && nd<=MAX_DATE);
+    return nd;
+  }
+  function startDate(){
+    const today=new Date(); today.setHours(0,0,0,0);
+    let d = clampDate(today);
+    if(!isWeekday(d)){ // se fim de semana, vai pra próxima segunda dentro do range
+      let nd=new Date(d);
+      while(!isWeekday(nd) && nd<=MAX_DATE){ nd.setDate(nd.getDate()+1); }
+      d=clampDate(nd);
+    }
+    return d;
+  }
+
+  // ===================== STORAGE =====================
+  async function getDone(dateStr){
+    try{ const r=await window.storage.get('check:'+dateStr, true); return r?JSON.parse(r.value):{}; }
+    catch(e){ return {}; }
+  }
+  async function setDone(dateStr, obj){
+    try{ await window.storage.set('check:'+dateStr, JSON.stringify(obj), true); }
+    catch(e){ console.error('storage', e); }
+  }
+
+  // ===================== STATE =====================
+  let state = { person:null, date:startDate(), done:{} };
+
+  // ===================== TAREFAS DO DIA =====================
+  function tarefasDoDia(date, personId){
+    const dow=date.getDay();
+    const mc = manutencaoCasaNoDia(date);  // null, ou {idx} se hoje é dia de arrumar a casa
+    let list = TAREFAS.filter(t=>{
+      const dias = t.dias && t.dias.length ? t.dias : TODOS;
+      if(!dias.includes(dow)) return false;
+      // resolve dono
+      let dono;
+      if(t.who==='special'){
+        // tarefa especial: manutenção da casa, só nos dias certos do mês
+        if(t.id==='manut_casa'){
+          if(!mc) return false;
+          dono = quemRoda(date, mc.idx);
+        } else { return false; }
+      }
+      else if(t.who==='both') dono='both';
+      else if(t.who==='al') dono='aldemir';
+      else if(t.who==='jo') dono='josivan';
+      else if(t.who.startsWith('rod:')){ dono=quemRoda(date, parseInt(t.who.split(':')[1])); }
+      t._dono=dono;
+      return dono==='both' || dono===personId;
+    }).map(t=>({...t, dono:t._dono}));
+
+    // Ordena pela ordem de execução do dia
+    list.sort((a,b)=>(a.ord||99)-(b.ord||99));
+    return list;
+  }
+
+  // ===================== RENDER =====================
+  const root=document.getElementById('root');
+  function render(){ root.innerHTML = state.person ? screenDia() : screenPick(); bind(); }
+
+  function screenPick(){
+    return '<div class="screen"><div class="wrap pick-wrap">'+
+      '<div class="pick-title"><div class="farm">🚜🐔</div><h1>Tarefas do Sítio</h1><p>Toque na sua foto</p></div>'+
+      '<div class="person-row">'+
+        '<button class="person-card al" data-act="pick" data-p="aldemir"><div class="avatar">'+avatarSVG('#2F77C2',110)+'</div><div class="nm">Ademir</div></button>'+
+        '<button class="person-card jo" data-act="pick" data-p="josivan"><div class="avatar">'+avatarSVG('#4E9A4A',110)+'</div><div class="nm">Josivan</div></button>'+
+      '</div>'+
+      '<div class="legend">'+
+        '<span><span class="legdot" style="background:var(--aldemir)"></span>Ademir</span>'+
+        '<span><span class="legdot" style="background:var(--josivan)"></span>Josivan</span>'+
+        '<span><span class="legdot" style="background:var(--both)"></span>Os dois juntos</span>'+
+      '</div>'+
+      '</div></div>';
+  }
+
+  function whoTag(dono){
+    if(dono==='both') return '<span class="t-who both"><span class="twi">🤝</span>Os dois</span>';
+    const p=PEOPLE[dono];
+    return '<span class="t-who '+p.cls+'"><span class="twi">'+(dono==='aldemir'?'👤':'👤')+'</span>'+p.nome+'</span>';
+  }
+
+  function taskCard(t, doneObj){
+    const isDone = !!doneObj[t.id];
+    return '<div class="task'+(isDone?' done':'')+'" data-act="toggle" data-id="'+t.id+'">'+
+      '<div class="t-illu" style="background:'+t.bg+'">'+t.illu+(t.gal?'<span style="position:absolute;bottom:2px;right:4px;font-size:16px;font-weight:800;color:#7a5a1a;background:#fff;border-radius:8px;padding:0 5px;border:2px solid '+t.bg+'">'+t.gal+'</span>':'')+'</div>'+
+      '<div class="t-mid"><div class="t-name">'+t.nome+'</div>'+whoTag(t.dono)+'</div>'+
+      '<div class="t-check">✓</div>'+
+      '</div>';
+  }
+
+  function screenDia(){
+    const p=PEOPLE[state.person];
+    const d=state.date;
+    const ds=dstr(d);
+    const isToday=sameDay(d, new Date());
+    const tarefas=tarefasDoDia(d, state.person);
+    const manha=tarefas.filter(t=>t.per==='manha');
+    const tarde=tarefas.filter(t=>t.per==='tarde');
+    const total=tarefas.length;
+    const feitas=tarefas.filter(t=>state.done[t.id]).length;
+    const pct = total? Math.round(feitas/total*100):0;
+    const avisos=avisosDoDia(d);
+
+    const canPrev = d > MIN_DATE;
+    const canNext = d < MAX_DATE;
+
+    function periodBlock(titulo, sub, cls, icon, arr){
+      if(!arr.length) return '';
+      return '<div class="period"><div class="period-head '+cls+'"><div class="picon">'+icon+'</div>'+
+        '<div><h2>'+titulo+'</h2><div class="psub">'+sub+'</div></div></div>'+
+        arr.map(t=>taskCard(t,state.done)).join('')+'</div>';
+    }
+
+    const avisosHTML = avisos.map(a=>'<div class="notice"><div class="ni">'+a.illu+'</div><div class="nt">'+a.txt+'</div></div>').join('');
+
+    let body;
+    if(total===0){
+      body='<div class="empty-day"><div class="em">😴🌴</div><p>Hoje não tem tarefa marcada para você</p></div>';
+    } else {
+      body=avisosHTML+
+        periodBlock('Manhã','Sol nascendo ☀️','manha','☀️',manha)+
+        periodBlock('Tarde','Fim do dia 🌙','tarde','🌙',tarde);
+    }
+
+    const doneBlock = (total>0 && feitas===total)
+      ? '<div class="all-done">🎉 Tudo pronto! Bom trabalho!</div>' : '';
+
+    return '<div class="screen"><div class="wrap">'+
+      '<div class="topbar">'+
+        '<div class="who-chip '+p.cls+'" data-act="back"><div class="mini-av">'+avatarSVG(p.cor,38)+'</div>'+p.nome+'</div>'+
+        '<button class="switch-btn" data-act="back">🔄 Trocar</button>'+
+      '</div>'+
+
+      '<div class="day-nav">'+
+        '<button class="arrow" data-act="prev" '+(canPrev?'':'disabled')+'>‹</button>'+
+        '<div class="day-box'+(isToday?' today':'')+'"><div class="dow">'+DOW[d.getDay()]+'</div>'+
+          '<div class="date">'+pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+'</div>'+
+          (isToday?'<div class="today-pill">HOJE</div>':'')+'</div>'+
+        '<button class="arrow" data-act="next" '+(canNext?'':'disabled')+'>›</button>'+
+      '</div>'+
+      (!isToday?'<button class="today-jump" data-act="today">↩ Voltar para hoje</button>':'')+
+
+      (total>0?'<div class="progress-wrap"><div class="progress-top"><span class="lbl">Tarefas de hoje</span><span class="cnt">'+feitas+' de '+total+'</span></div>'+
+        '<div class="pbar"><div class="pfill" style="width:'+pct+'%"></div></div>'+doneBlock+'</div>':'')+
+
+      body+
+      '<div class="footer-note">Plano de '+pad(MIN_DATE.getDate())+'/'+pad(MIN_DATE.getMonth()+1)+' até '+pad(MAX_DATE.getDate())+'/'+pad(MAX_DATE.getMonth()+1)+'/'+MAX_DATE.getFullYear()+' · Segunda a Sexta</div>'+
+      '</div></div>';
+  }
+
+  // ===================== EVENTS =====================
+  function bind(){
+    root.querySelectorAll('[data-act]').forEach(el=>el.addEventListener('click', onAct));
+  }
+
+  async function loadDone(){
+    state.done = await getDone(dstr(state.date));
+  }
+
+  async function onAct(e){
+    const el=e.currentTarget;
+    const act=el.getAttribute('data-act');
+    if(act==='pick'){
+      state.person=el.getAttribute('data-p');
+      await loadDone();
+      render(); return;
+    }
+    if(act==='back'){ state.person=null; render(); return; }
+    if(act==='prev'){
+      const nd=nextWeekday(state.date,-1);
+      if(nd>=MIN_DATE){ state.date=clampDate(nd); await loadDone(); render(); }
+      return;
+    }
+    if(act==='next'){
+      const nd=nextWeekday(state.date,1);
+      if(nd<=MAX_DATE){ state.date=clampDate(nd); await loadDone(); render(); }
+      return;
+    }
+    if(act==='today'){ state.date=startDate(); await loadDone(); render(); return; }
+    if(act==='toggle'){
+      const id=el.getAttribute('data-id');
+      state.done[id]=!state.done[id];
+      if(!state.done[id]) delete state.done[id];
+      await setDone(dstr(state.date), state.done);
+      render(); return;
+    }
+  }
+
+  // ===================== INIT =====================
+  render();
+})();
+</script>
